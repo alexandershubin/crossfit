@@ -12,7 +12,7 @@ author: brainstorming session — alexandershubin + Claude (Opus 4.7)
 
 **Продукт:** SaaS-платформа для коучей functional fitness / CrossFit (как affiliated, так и не affiliated) для русскоязычного и CEE-рынка. Закрывает связку: создание программ → доставка тренировок индивидуальным атлетам и группам → логирование результатов атлетами → видео-разбор техники.
 
-**Аудитория:** Online + in-box коучи, ведущие индивидуальных клиентов или малые группы (до 10 атлетов в группе).
+**Аудитория:** Online + in-box коучи functional fitness (CrossFit-only, CrossFit+Hyrox hybrid, hybrid strength/conditioning), ведущие индивидуальных клиентов или малые группы (до 10 атлетов в группе).
 
 **Стек:** Next.js (coach web) + Expo React Native (athlete mobile) + NestJS + PostgreSQL + Prisma + Stripe + Cloudflare Stream, в монорепо через Turborepo.
 
@@ -22,7 +22,9 @@ author: brainstorming session — alexandershubin + Claude (Opus 4.7)
 
 **Сроки:** Phase 0 (foundation + валидация) — 2-3 недели; Phase 1 (MVP) — 10-12 недель.
 
-**Differentiator:** локализация + цена в MVP (geographic moat); AI-augmented video form review с Phase 2.
+**Differentiator (8 осей):** CrossFit-native programming methodology (типы AMRAP/EMOM/For Time/Strength/Hyrox-race + Rx/Scaled tiers) + Hyrox support + AI form review (Phase 2) + RU/EN/SR multi-language + modern UX + mobile-first атлет (Expo RN) + transparent flat pricing + Open prep workflow. **Сильнейшие оси:** CrossFit-native + AI + multilingual.
+
+**Competitor stance:** Главный прямой конкурент — TRNR (trnr.ru, ~1000₽/мес), generic exercise constructor с video library. Близкие: Simple Fit, InSkill, Trainero. Наш target — коучи на Excel/WhatsApp (не отбор у TRNR-клиентов) + niche CrossFit/Hyrox-specific gap, не закрытый TRNR.
 
 ---
 
@@ -32,7 +34,7 @@ author: brainstorming session — alexandershubin + Claude (Opus 4.7)
 
 - **Возраст/опыт:** 25-45 лет, L1/L2 сертифицирован (или эквивалент)
 - **Объём практики:** 5-50 активных клиентов
-- **Архетипы:** online solo-коуч, in-box коуч с 1-on-1 клиентами, online group programmer
+- **Архетипы:** online solo-коуч (CrossFit или CrossFit+Hyrox), in-box коуч с 1-on-1 клиентами, online group programmer, hybrid functional fitness coach
 - **Сейчас использует:** Google Sheets / Excel для программ, WhatsApp/Telegram для доставки и видео, Notion/Drive для заметок
 - **Главные боли:**
   - 1-2 часа в неделю на клиента уходит на admin
@@ -74,6 +76,33 @@ author: brainstorming session — alexandershubin + Claude (Opus 4.7)
 - **Phase 0 / MVP:** Russian + English UI
 - **Phase 1.5:** Serbian
 - **Маркетинг приоритет:** Russian-speaking online коучи (Россия + диаспора + СНГ + Сербия) → Serbian local → English international
+
+### Конкурентный ландшафт и наша позиция
+
+**Прямой конкурент (RU):** TRNR (trnr.ru) — ~1000₽/мес ($11), generic exercise constructor с video library 500+, iOS/Android для клиентов, video upload, leaderboards. Established product.
+
+**Близкие конкуренты (RU):** Simple Fit (без групп), InSkill (+питание +платежи), Trainero (Finnish с RU, AI workout builder), FitConnect.
+
+**Косвенные (CRM/club management):** FitBase, 1С:Фитнес клуб, impulseCRM, Rubitime.
+
+**Балканский рынок:** Treniraj Lako (generic Balkan-localized), FitKofer (service-orientированный), Muscle Mind, MyFitWorld. CrossFit/Hyrox-специализированного нет.
+
+**Hyrox в RU/Serbian:** **Gap** — FITR (официальный coaching partner Hyrox) только English. Никто из RU/Serbian игроков не закрыл.
+
+#### 8 differentiation axes vs TRNR
+
+| Ось | TRNR | Мы | Сила |
+|---|---|---|---|
+| 1. CrossFit-native programming (типы AMRAP/EMOM/For Time/Strength + Rx/Scaled tiers + CrossFit movements) | Generic constructor | First-class types и UI | 🔥 Strong |
+| 2. Hyrox support | Нет | Race templates + Hyrox-mode | 🟡 Supporting |
+| 3. AI form review (Phase 2) | Нет | MediaPipe + LLM разметка | 🔥 Strong |
+| 4. UX/Design | Dated B2B SaaS look | Modern shadcn/Tailwind + impeccable review | 🟡 Supporting |
+| 5. Mobile-first атлет | iOS/Android есть, качество variable | Expo RN native с day 1 | 🟡 Supporting |
+| 6. Multi-language | Только RU | RU + EN + SR | 🔥 Strong |
+| 7. Transparent pricing | Tier по числу клиентов | Flat $10 + $20 PRO | 🟡 Supporting |
+| 8. Open prep workflow | Нет | Шаблоны под Open анонсы | 🟡 Supporting |
+
+**Стратегия:** target audience — НЕ отбор у TRNR-клиентов (switching cost высокий), а **«ещё-не-на-SaaS» сегмент** (коучи на Excel + WhatsApp) + niche CrossFit/Hyrox-specific gap.
 
 ---
 
@@ -244,9 +273,10 @@ erDiagram
         uuid coach_id FK
         uuid organization_id FK
         string name
-        enum type "strength|amrap|emom|for_time|tabata|custom"
+        enum format "crossfit|hyrox|strength|custom"
+        enum type "strength|amrap|emom|for_time|tabata|hyrox_race|custom"
         text description
-        jsonb structure "rounds, time_cap, rest_intervals"
+        jsonb structure "rounds, time_cap, rest_intervals, hyrox_stations"
         bool is_template
         uuid parent_template_id FK
         timestamp created_at
@@ -665,7 +695,7 @@ pnpm dev                    # turbo: web + api + mobile параллельно
 | Публикации в r/CrossFitCoaching, RU-Telegram фитнес-каналах | 5-10 постов |
 | Личные визиты в local functional fitness залы | 3-5 визитов |
 | DM с RU-speaking online коучами через IG | 15+ контактов |
-| Структурированные интервью (30 мин) | 10+ разговоров |
+| Структурированные интервью (30 мин) | 10+ разговоров. Ключевые вопросы: **используешь TRNR? чего там не хватает? нужна ли Hyrox-поддержка? готов платить $10 за CrossFit-специфику и AI form review?** |
 
 **GO criterion:** 3+ коуча говорят «возьму за $10 если будет [X]», 1+ готов начать тест прямо сейчас.
 **NO-GO criterion:** меньше 3 готовых платить, или массовая реакция «у меня уже есть/мне хватает» → **возвращаемся к brainstorming до кода.**
@@ -673,11 +703,12 @@ pnpm dev                    # turbo: web + api + mobile параллельно
 ### Phase 1: MVP (~10-12 недель, 5 спринтов)
 
 **Sprint 1 (2 нед): Programming Foundation**
-- Movement library (50-80 CrossFit-движений, локализация)
-- Workout CRUD (builder с типами AMRAP/EMOM/For Time/Strength)
+- Movement library (80-100 CrossFit + Hyrox-specific movements, локализация на 3 языка)
+- Workout CRUD (builder с типами AMRAP/EMOM/For Time/Strength/Hyrox-race)
 - Program builder (sequence of workouts)
+- 10+ pre-seeded templates: CrossFit benchmarks (Fran, Murph, Cindy) + Hyrox race templates
 - Coach web UI: библиотека, создание workout, создание program
-- **DoD:** коуч создаёт workout с движениями, prescribed reps/weight, scaling. Собирает program на 4 недели.
+- **DoD:** коуч создаёт workout с движениями, prescribed reps/weight, scaling. Собирает program на 4 недели. Hyrox race-mode workouts работают.
 
 **Sprint 2 (2 нед): Athletes, Groups & Assignments**
 - Athlete invite flow (email + magic link)
@@ -832,8 +863,10 @@ crossfit/
 | Cloudflare Stream costs неконтролируемы | Низкая | Среднее | Лимиты на upload в Basic (20 видео/мес) |
 | Stripe не работает в Сербии для коуча | Низкая | Среднее | Проверить заранее, fallback на bank transfer |
 | Соло выгораю на 5 спринте | Средняя | Высокое | Checkpoints каждые 2 недели, право остановиться и продать as-is |
-| Конкурент копирует AI-фичу | Низкая | Низкое | Локализация + цена — основной moat |
-| CrossFit market сжимается (-32% Open YoY) | Подтверждена | Среднее | Расширение на functional fitness без CrossFit-affiliation |
+| TRNR закрывает CrossFit-gap (добавляет наш differentiator) | Низкая | Высокое | Двигаемся быстро (AI form review недостижим за 6 мес+), multilingual захвачен, Hyrox-mode уникален |
+| Switching cost у TRNR-клиентов высокий | Высокая | Среднее | Целевая аудитория = коучи на Excel/WhatsApp, **не** отбор у TRNR. CSV/Sheets import-tool в v2 |
+| Конкурент копирует одну фичу | Низкая | Низкое | 8 differentiation axes: копирование одной не убирает остальные |
+| CrossFit market сжимается (-32% Open YoY) | Подтверждена | Среднее | Расширение на functional fitness + Hyrox (растущий) + не-affiliated залы |
 
 ---
 
@@ -852,13 +885,16 @@ crossfit/
 
 Эти вопросы остаются не закрыты и должны быть разрешены до/во время Phase 0:
 
-1. **RU/Serbian-конкуренты не проверены.** Background-agent попытка не сработала (web tools заблокированы в sub-agent). Нужна повторная попытка из main-сессии или ручная разведка.
+1. **RU/Serbian-конкуренты проверены 2026-05-17 (main session).** Main RU competitor: TRNR (trnr.ru, ~1000₽/мес, generic exercise constructor). Близкие: Simple Fit, InSkill, Trainero. Балканские: Treniraj Lako (generic Balkan-localized), FitKofer, Muscle Mind. **Hyrox-specific в RU/Serbian — gap** (FITR English-only). Наше позиционирование — 8 differentiation axes vs TRNR (см. §1).
 2. **Точная цена в RU рублях** — нужно market research после первых разговоров с RU-коучами.
 3. **Stripe Connect Serbia availability** — confirmed/unconfirmed? Нужно проверить на сайте Stripe.
 4. **Local payment gateway для v3 / RU-рынка** — YooKassa / Tinkoff / СБП? Решаем после Phase 2.
 5. **Выбор i18n библиотеки точный** — next-intl vs react-i18next. По умолчанию next-intl (мейнстрим в App Router).
 6. **Push notifications на iOS** — APNs через Expo требует Apple Developer аккаунт ($99/год). Подтверждено в бюджете.
 7. **Custom skills конкретный набор** — финализируем после первых 2-3 недель работы (по реальным повторам).
+8. **Migration path для коуча с TRNR/Excel** — строить CSV/Sheets import-tool в MVP или v2? Влияет на conversion из uninstalled competitors.
+9. **Размер addressable market** для CrossFit + Hyrox-коучей в RU/Serbian — критично для Phase 0 validation. Гипотеза: 100-500 RU + 50-100 Serbian.
+10. **CrossFit movement library content** — собирать из YouTube embeds, использовать external (MovementVault), или crowdsource из early coach users? Влияет на Sprint 1 timeline.
 
 ---
 
